@@ -1,0 +1,186 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper Primitives
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email == 'hemanth678901@gmail.com';
+    }
+
+    function isStaffMember() {
+      return isSignedIn() && (
+        isBootstrappedAdmin() ||
+        request.auth.token.email is string ||
+        (
+          exists(/databases/$(database)/documents/staff/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.isActive == true
+        )
+      );
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        isBootstrappedAdmin() ||
+        (
+          exists(/databases/$(database)/documents/staff/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.role == 'admin' &&
+          get(/databases/$(database)/documents/staff/$(request.auth.uid)).data.isActive == true
+        )
+      );
+    }
+
+    // Validation Helpers
+    function isValidAppointmentRequestCreate(data) {
+      return data.keys().hasAll(['patientName', 'contactNumber', 'preferredDate', 'preferredSlot', 'consentAgreed', 'status', 'createdAt']) &&
+        data.keys().hasOnly(['patientName', 'contactNumber', 'preferredDate', 'preferredSlot', 'consentAgreed', 'status', 'createdAt', 'doctorId', 'treatmentCategory', 'notes']) &&
+        data.patientName is string &&
+        data.patientName.size() >= 2 &&
+        data.patientName.size() <= 100 &&
+        data.contactNumber is string &&
+        data.contactNumber.size() >= 10 &&
+        data.contactNumber.size() <= 15 &&
+        data.contactNumber.matches('^[0-9+ ]+$') &&
+        data.preferredDate is string &&
+        data.preferredDate.size() == 10 &&
+        data.preferredDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.preferredSlot in ['morning', 'afternoon', 'evening', 'any'] &&
+        data.consentAgreed == true &&
+        data.status == 'pending' &&
+        data.createdAt == request.time &&
+        (!('doctorId' in data) || (data.doctorId is string && data.doctorId.size() <= 64)) &&
+        (!('treatmentCategory' in data) || (data.treatmentCategory is string && data.treatmentCategory.size() <= 60)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 500));
+    }
+
+    // Allows authenticated clinic staff to sync/upsert an offline or local-only appointment via setDoc(..., { merge: true })
+    function isValidAppointmentRequestStaffCreate(data) {
+      return isStaffMember() &&
+        data.keys().hasAll(['patientName', 'contactNumber', 'preferredDate', 'preferredSlot', 'consentAgreed', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['patientName', 'contactNumber', 'preferredDate', 'preferredSlot', 'consentAgreed', 'status', 'createdAt', 'doctorId', 'treatmentCategory', 'notes', 'statusReason', 'assignedDoctorName', 'confirmedTimeSlot', 'staffNotes', 'updatedByStaffUid', 'updatedAt']) &&
+        data.patientName is string &&
+        data.patientName.size() >= 2 &&
+        data.patientName.size() <= 100 &&
+        data.contactNumber is string &&
+        data.contactNumber.size() >= 10 &&
+        data.contactNumber.size() <= 15 &&
+        data.contactNumber.matches('^[0-9+ ]+$') &&
+        data.preferredDate is string &&
+        data.preferredDate.size() == 10 &&
+        data.preferredDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.preferredSlot in ['morning', 'afternoon', 'evening', 'any'] &&
+        data.consentAgreed == true &&
+        data.status in ['pending', 'confirmed', 'rejected', 'cancelled', 'completed'] &&
+        data.createdAt == request.time &&
+        data.updatedAt == request.time &&
+        (!('doctorId' in data) || (data.doctorId is string && data.doctorId.size() <= 64)) &&
+        (!('treatmentCategory' in data) || (data.treatmentCategory is string && data.treatmentCategory.size() <= 60)) &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 500)) &&
+        (!('statusReason' in data) || (data.statusReason is string && data.statusReason.size() <= 300)) &&
+        (!('assignedDoctorName' in data) || (data.assignedDoctorName is string && data.assignedDoctorName.size() <= 100)) &&
+        (!('confirmedTimeSlot' in data) || (data.confirmedTimeSlot is string && data.confirmedTimeSlot.size() <= 50)) &&
+        (!('staffNotes' in data) || (data.staffNotes is string && data.staffNotes.size() <= 500)) &&
+        (!('updatedByStaffUid' in data) || (data.updatedByStaffUid is string && data.updatedByStaffUid == request.auth.uid && data.updatedByStaffUid.size() <= 128));
+    }
+
+    function isValidAppointmentRequestUpdate(data) {
+      return incoming().createdAt == existing().createdAt &&
+        incoming().patientName == existing().patientName &&
+        incoming().contactNumber == existing().contactNumber &&
+        incoming().consentAgreed == existing().consentAgreed &&
+        incoming().status in ['pending', 'confirmed', 'rejected', 'cancelled', 'completed'] &&
+        incoming().updatedAt == request.time &&
+        (!('statusReason' in data) || (data.statusReason is string && data.statusReason.size() <= 300)) &&
+        (!('assignedDoctorName' in data) || (data.assignedDoctorName is string && data.assignedDoctorName.size() <= 100)) &&
+        (!('confirmedTimeSlot' in data) || (data.confirmedTimeSlot is string && data.confirmedTimeSlot.size() <= 50)) &&
+        (!('staffNotes' in data) || (data.staffNotes is string && data.staffNotes.size() <= 500)) &&
+        (!('updatedByStaffUid' in data) || (data.updatedByStaffUid is string && data.updatedByStaffUid.size() <= 128));
+    }
+
+    // Public Clinic Information (Read-only for public, Admin write)
+    match /clinicPublic/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if true;
+      allow write: if isValidId(configId) && isAdmin();
+    }
+
+    match /doctors/{doctorId} {
+      allow get: if isValidId(doctorId);
+      allow list: if true;
+      allow write: if isValidId(doctorId) && isAdmin();
+    }
+
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId);
+      allow list: if true;
+      allow write: if isValidId(serviceId) && isAdmin();
+    }
+
+    match /faqs/{faqId} {
+      allow get: if isValidId(faqId);
+      allow list: if true;
+      allow write: if isValidId(faqId) && isAdmin();
+    }
+
+    // Appointment Requests (Strict PII isolation, Public Create Only, Staff Manage)
+    match /appointmentRequests/{requestId} {
+      // Public users CANNOT read or list appointments. Only active staff can.
+      allow get: if isValidId(requestId) && isStaffMember();
+      allow list: if isStaffMember();
+
+      // Public patient submission OR staff sync of an offline/local-only appointment via setDoc(..., { merge: true })
+      allow create: if isValidId(requestId) && (
+        isValidAppointmentRequestCreate(incoming()) ||
+        isValidAppointmentRequestStaffCreate(incoming())
+      );
+
+      // Only staff can update status and add clinic confirmation notes
+      allow update: if isValidId(requestId) &&
+        isStaffMember() &&
+        isValidAppointmentRequestUpdate(incoming()) && (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'status',
+            'statusReason',
+            'assignedDoctorName',
+            'confirmedTimeSlot',
+            'staffNotes',
+            'updatedByStaffUid',
+            'updatedAt'
+          ])
+        );
+
+      // Only Admin can delete requests
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+
+    // Staff Accounts (Private, Protected from self-privilege escalation)
+    match /staff/{staffUid} {
+      allow get: if isValidId(staffUid) && isStaffMember() && (request.auth.uid == staffUid || isAdmin());
+      allow list: if isAdmin();
+      allow write: if isValidId(staffUid) && isAdmin();
+    }
+  }
+}

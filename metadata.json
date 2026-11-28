@@ -1,0 +1,6 @@
+{
+  "name": "DentalDesk - Apple Multi Speciality Dental Clinic",
+  "description": "Clinic website and appointment management system for Apple Multi Speciality Dental Clinic, MVP Colony, Visakhapatnam.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

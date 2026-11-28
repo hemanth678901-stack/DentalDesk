@@ -1,0 +1,138 @@
+{
+  "entities": {
+    "ClinicPublic": {
+      "title": "ClinicPublic",
+      "description": "Public configuration, contact details, consultation fee notes, and working hours for Apple Multi Speciality Dental Clinic.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "clinicName": { "type": "string", "maxLength": 100 },
+        "tagline": { "type": "string", "maxLength": 200 },
+        "address": { "type": "string", "maxLength": 300 },
+        "locality": { "type": "string", "maxLength": 100 },
+        "city": { "type": "string", "maxLength": 100 },
+        "pincode": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{6}$" },
+        "primaryPhone": { "type": "string", "maxLength": 20 },
+        "whatsappNumber": { "type": "string", "maxLength": 20 },
+        "consultationFeeNote": { "type": "string", "maxLength": 300 },
+        "noticeBanner": { "type": "string", "maxLength": 300 },
+        "workingHours": { "type": "string", "maxLength": 250 },
+        "emergencyNote": { "type": "string", "maxLength": 250 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["clinicName", "address", "primaryPhone", "whatsappNumber", "updatedAt"]
+    },
+    "Doctor": {
+      "title": "Doctor",
+      "description": "Clinic approved dental surgeon profiles and credentials.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 100 },
+        "qualifications": { "type": "string", "maxLength": 100 },
+        "speciality": { "type": "string", "maxLength": 100 },
+        "regNumber": { "type": "string", "maxLength": 50 },
+        "experienceYears": { "type": "number" },
+        "bio": { "type": "string", "maxLength": 1000 },
+        "isApproved": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "languages": { "type": "string", "maxLength": 100 }
+      },
+      "required": ["name", "qualifications", "speciality", "isApproved"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Dental treatment catalog descriptions, procedures, and expectations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "maxLength": 60 },
+        "name": { "type": "string", "maxLength": 100 },
+        "shortDescription": { "type": "string", "maxLength": 300 },
+        "detailedDescription": { "type": "string", "maxLength": 1500 },
+        "durationEstimate": { "type": "string", "maxLength": 60 },
+        "isConfirmationRequired": { "type": "boolean" },
+        "displayOrder": { "type": "number" }
+      },
+      "required": ["category", "name", "shortDescription", "isConfirmationRequired"]
+    },
+    "FAQ": {
+      "title": "FAQ",
+      "description": "Frequently asked questions for patient routine inquiries.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "question": { "type": "string", "maxLength": 200 },
+        "answer": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "maxLength": 50 },
+        "displayOrder": { "type": "number" }
+      },
+      "required": ["question", "answer", "category"]
+    },
+    "AppointmentRequest": {
+      "title": "AppointmentRequest",
+      "description": "Public appointment submission by prospective patient.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "patientName": { "type": "string", "maxLength": 100, "minLength": 2 },
+        "contactNumber": { "type": "string", "maxLength": 15, "minLength": 10, "pattern": "^[0-9+ ]{10,15}$" },
+        "preferredDate": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "preferredSlot": { "type": "string", "enum": ["morning", "afternoon", "evening", "any"], "maxLength": 20 },
+        "doctorId": { "type": "string", "maxLength": 64 },
+        "treatmentCategory": { "type": "string", "maxLength": 60 },
+        "notes": { "type": "string", "maxLength": 500 },
+        "consentAgreed": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "confirmed", "rejected", "cancelled", "completed"], "maxLength": 20 },
+        "statusReason": { "type": "string", "maxLength": 300 },
+        "assignedDoctorName": { "type": "string", "maxLength": 100 },
+        "confirmedTimeSlot": { "type": "string", "maxLength": 50 },
+        "staffNotes": { "type": "string", "maxLength": 500 },
+        "updatedByStaffUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["patientName", "contactNumber", "preferredDate", "preferredSlot", "consentAgreed", "status", "createdAt"]
+    },
+    "StaffProfile": {
+      "title": "StaffProfile",
+      "description": "Clinic staff identity and access privileges.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "maxLength": 150 },
+        "role": { "type": "string", "enum": ["admin", "receptionist", "doctor"], "maxLength": 30 },
+        "isActive": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "isActive"]
+    }
+  },
+  "firestore": {
+    "/clinicPublic/{configId}": {
+      "schema": { "$ref": "#/entities/ClinicPublic" },
+      "description": "Publicly accessible clinic profile, consultation fee note, and operating hours."
+    },
+    "/doctors/{doctorId}": {
+      "schema": { "$ref": "#/entities/Doctor" },
+      "description": "Approved doctor profiles and qualifications available for public display."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Dental treatment catalog and procedures."
+    },
+    "/faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/FAQ" },
+      "description": "Published patient FAQs regarding fees, timings, and hygiene."
+    },
+    "/appointmentRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/AppointmentRequest" },
+      "description": "Private patient appointment requests submitted from the web portal."
+    },
+    "/staff/{staffUid}": {
+      "schema": { "$ref": "#/entities/StaffProfile" },
+      "description": "Authorized clinic staff accounts and role attributes."
+    }
+  }
+}
