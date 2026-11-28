@@ -134,7 +134,7 @@ export const StaffLoginModal: React.FC<StaffLoginModalProps> = ({ isOpen, onClos
             <span>{isLoading ? 'Signing in with Firebase Auth...' : 'Continue with Google'}</span>
           </button>
           <p className="text-[11px] text-center text-[#475569]">
-            Admin: <span className="font-mono text-[#0F172A]">hemanth678901@gmail.com</span>
+            Sign in with an authorized clinic staff account
           </p>
         </div>
 
@@ -148,7 +148,7 @@ export const StaffLoginModal: React.FC<StaffLoginModalProps> = ({ isOpen, onClos
               autoComplete="email"
               value={email}
               onChange={e => setEmail(e.target.value)}
-              placeholder="staff@appledental.in"
+              placeholder="staff@example.com"
               className="w-full px-3.5 py-2.5 bg-[#F4F8F7] border border-[#E2E8F0] rounded-xl text-xs sm:text-sm text-[#0F172A] focus:bg-white focus:outline-none focus:border-[#0F766E]"
             />
 

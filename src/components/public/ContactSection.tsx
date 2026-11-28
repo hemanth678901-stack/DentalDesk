@@ -1,12 +1,13 @@
 import React from 'react';
 import { useClinicData } from '../../context/ClinicDataContext';
+import { CLINIC_PHONE, CLINIC_WHATSAPP } from '../../firebase/config';
 import { Phone, MessageCircle, ExternalLink } from 'lucide-react';
 
 export const ContactSection: React.FC = () => {
   const { clinic, t } = useClinicData();
 
-  const phone = clinic?.primaryPhone || '+91 891 275 4321';
-  const whatsapp = clinic?.whatsappNumber || '+91 94901 23456';
+  const phone = clinic?.primaryPhone || CLINIC_PHONE;
+  const whatsapp = clinic?.whatsappNumber || CLINIC_WHATSAPP;
   const cleanPhone = phone.replace(/[^0-9+]/g, '');
   const cleanWhatsApp = whatsapp.replace(/[^0-9]/g, '');
   const mapsUrl =

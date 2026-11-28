@@ -1,7 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore';
 import { useClinicData } from '../../context/ClinicDataContext';
-import { auth, db, emitStorageSyncNotice, logFirestoreError } from '../../firebase/config';
+import {
+  auth,
+  db,
+  CLINIC_PHONE,
+  CLINIC_WHATSAPP,
+  emitStorageSyncNotice,
+  logFirestoreError,
+} from '../../firebase/config';
 import { generateAppointmentReferenceId } from '../../firebase/db';
 import { AppointmentRequest, OperationType, TimeSlot } from '../../types';
 import {
@@ -354,8 +361,8 @@ export const PatientBookingCard: React.FC<PatientBookingCardProps> = ({
     setSubmittedRequest(null);
   };
 
-  const phone = clinic?.primaryPhone || '+91 891 275 4321';
-  const whatsappNumber = clinic?.whatsappNumber || '+91 94901 23456';
+  const phone = clinic?.primaryPhone || CLINIC_PHONE;
+  const whatsappNumber = clinic?.whatsappNumber || CLINIC_WHATSAPP;
   const cleanPhone = phone.replace(/[^0-9+]/g, '');
   const cleanWhatsApp = whatsappNumber.replace(/[^0-9]/g, '');
 

@@ -11,56 +11,49 @@ import {
 import { getFirestore, Firestore } from 'firebase/firestore';
 import { FirestoreErrorInfo, OperationType } from '../types';
 
-// Safely load firebase-applet-config.json if present without breaking builds when gitignored/deleted
-const appletConfigModules = import.meta.glob('../../firebase-applet-config.json', {
-  eager: true,
-  import: 'default',
-}) as Record<string, Record<string, string>>;
-const rawConfig: Record<string, string> = Object.values(appletConfigModules)[0] || {};
-
 export const firebaseConfig = {
-  apiKey:
-    import.meta.env.VITE_FIREBASE_API_KEY?.trim() ||
-    rawConfig.apiKey ||
-    'AIzaSyCJ63xxX14leqjFa5ErEfkpKOSN813ZTU4',
-  authDomain:
-    import.meta.env.VITE_FIREBASE_AUTH_DOMAIN?.trim() ||
-    rawConfig.authDomain ||
-    'dentel-267c1.firebaseapp.com',
-  projectId:
-    import.meta.env.VITE_FIREBASE_PROJECT_ID?.trim() ||
-    rawConfig.projectId ||
-    'dentel-267c1',
-  storageBucket:
-    import.meta.env.VITE_FIREBASE_STORAGE_BUCKET?.trim() ||
-    rawConfig.storageBucket ||
-    'dentel-267c1.firebasestorage.app',
-  messagingSenderId:
-    import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID?.trim() ||
-    rawConfig.messagingSenderId ||
-    '470996114959',
-  appId:
-    import.meta.env.VITE_FIREBASE_APP_ID?.trim() ||
-    rawConfig.appId ||
-    '1:470996114959:web:ee34c31777dbedbae70d7a',
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY?.trim() || '',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN?.trim() || '',
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID?.trim() || '',
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET?.trim() || '',
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID?.trim() || '',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID?.trim() || '',
 };
+
+export const firebaseDatabaseId = import.meta.env.VITE_FIREBASE_DATABASE_ID?.trim() || '';
+
+export const CLINIC_PHONE =
+  import.meta.env.VITE_CLINIC_PHONE?.trim() || '+91 00000 00000';
+
+export const CLINIC_WHATSAPP =
+  import.meta.env.VITE_CLINIC_WHATSAPP?.trim() || '+91 00000 00000';
+
+export const isFirebaseConfigured = Boolean(
+  firebaseConfig.apiKey && firebaseConfig.projectId
+);
 
 export const app: FirebaseApp = !getApps().length
   ? initializeApp(firebaseConfig)
   : getApps()[0];
 
-// Strictly initialize default Firestore instance without a custom databaseId string
-export const db: Firestore = getFirestore(app);
+// Use named Firestore database if VITE_FIREBASE_DATABASE_ID is configured, otherwise default database
+export const db: Firestore =
+  firebaseDatabaseId && firebaseDatabaseId !== '(default)'
+    ? getFirestore(app, firebaseDatabaseId)
+    : getFirestore(app);
 
-// Log projectId on startup to verify it equals "dentel-267c1"
-console.log('Firestore startup projectId:', db.app.options.projectId);
-
-// Use getAuth(app) so browserPopupRedirectResolver is registered by default for signInWithPopup
-export const auth: Auth = getAuth(app);
+// Only initialize Firebase Auth when an API key is provided to prevent boot crashes with empty env vars
+export const auth: Auth = firebaseConfig.apiKey
+  ? getAuth(app)
+  : (null as unknown as Auth);
 
 let authPersistenceMode: 'local' | 'memory' = 'local';
 
-async function configureAuthPersistence(authInstance: Auth): Promise<'local' | 'memory'> {
+async function configureAuthPersistence(authInstance: Auth | null): Promise<'local' | 'memory'> {
+  if (!authInstance) {
+    authPersistenceMode = 'memory';
+    return 'memory';
+  }
   try {
     await setPersistence(authInstance, browserLocalPersistence);
     authPersistenceMode = 'local';
@@ -80,7 +73,10 @@ async function configureAuthPersistence(authInstance: Auth): Promise<'local' | '
   }
 }
 
-function createAuthInitPromise(authInstance: Auth): Promise<User | null> {
+function createAuthInitPromise(authInstance: Auth | null): Promise<User | null> {
+  if (!authInstance) {
+    return Promise.resolve(null);
+  }
   return new Promise<User | null>(resolve => {
     let settled = false;
     const finish = (user: User | null) => {

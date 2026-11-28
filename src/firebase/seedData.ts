@@ -1,4 +1,5 @@
 import { ClinicPublic, Doctor, Service, FAQ, StaffProfile } from '../types';
+import { CLINIC_PHONE, CLINIC_WHATSAPP } from './config';
 
 export const INITIAL_CLINIC_PUBLIC: ClinicPublic = {
   id: 'main',
@@ -8,8 +9,8 @@ export const INITIAL_CLINIC_PUBLIC: ClinicPublic = {
   locality: 'MVP Colony, Sector 3',
   city: 'Visakhapatnam',
   pincode: '530017',
-  primaryPhone: import.meta.env.VITE_CLINIC_PHONE || '+91 891 275 4321',
-  whatsappNumber: import.meta.env.VITE_CLINIC_WHATSAPP || '+91 94901 23456',
+  primaryPhone: CLINIC_PHONE,
+  whatsappNumber: CLINIC_WHATSAPP,
   consultationFeeNote: 'Routine Consultation: ₹300 (Subject to clinic confirmation). Includes clinical examination and preliminary digital treatment planning.',
   noticeBanner: 'Welcoming new patients. Online requests will be confirmed by phone call from our front desk.',
   workingHours: 'Mon - Sat: 10:00 AM – 1:30 PM & 5:00 PM – 9:00 PM | Sun: 10:00 AM – 1:00 PM',
@@ -202,9 +203,9 @@ export const INITIAL_FAQS: FAQ[] = [
 
 export const INITIAL_STAFF_PROFILES: StaffProfile[] = [
   {
-    uid: 'admin_hemanth',
+    uid: 'admin_default',
     displayName: 'Clinic Administrator',
-    email: 'hemanth678901@gmail.com',
+    email: 'admin@example.com',
     role: 'admin',
     isActive: true,
     createdAt: new Date().toISOString(),
@@ -212,7 +213,7 @@ export const INITIAL_STAFF_PROFILES: StaffProfile[] = [
   {
     uid: 'staff_reception_demo',
     displayName: 'Front Desk Reception Coordinator',
-    email: 'reception@appledental.visakhapatnam',
+    email: 'reception@example.com',
     role: 'receptionist',
     isActive: true,
     createdAt: new Date().toISOString(),

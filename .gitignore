@@ -10,14 +10,10 @@ coverage/
 
 # Environment files and secrets (NEVER commit to GitHub)
 .env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-.env*.local
+.env.*
 *.env
 
-# Keep only the example environment and config templates
+# Keep only the example environment template
 !.env.example
 firebase-applet-config.json
 !firebase-applet-config.example.json

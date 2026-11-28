@@ -1,6 +1,7 @@
 import React from 'react';
 import { useClinicData } from '../../context/ClinicDataContext';
 import { useAuth } from '../../context/AuthContext';
+import { CLINIC_PHONE } from '../../firebase/config';
 
 interface FooterProps {
   onOpenPrivacyModal: () => void;
@@ -18,7 +19,7 @@ export const Footer: React.FC<FooterProps> = ({
   const { clinic, t } = useClinicData();
   const { isStaff } = useAuth();
 
-  const phone = clinic?.primaryPhone || '+91 891 275 4321';
+  const phone = clinic?.primaryPhone || CLINIC_PHONE;
 
   const scrollTo = (id: string) => {
     const el = document.getElementById(id);

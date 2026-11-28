@@ -58,8 +58,10 @@ The prospect tracker identified several digital gaps for the clinic:
 
 ```
 ├── .env.example                     # Environment variables template
+├── .firebaserc                      # Firebase project alias configuration
+├── .github/workflows/
+│   └── firebase-hosting.yml         # Automated GitHub Actions deployment
 ├── firebase-blueprint.json          # Intermediate Representation (IR) schema
-├── firebase-applet-config.json      # Firebase client SDK configuration
 ├── firestore.rules                  # Hardened 8-pillar security rules
 ├── firestore.indexes.json           # Composite database indexes
 ├── firebase.json                    # Hosting and emulator configuration
@@ -122,7 +124,7 @@ The application will launch at `http://localhost:3000`.
 2. Create a project named `dentaldesk-apple-dental` (or choose your preferred project ID).
 3. Under **Build > Firestore Database**, click **Create Database** and select region `asia-south1` (Mumbai) for optimal latency in Andhra Pradesh.
 4. Under **Build > Authentication**, enable **Google** and/or **Email/Password** sign-in providers.
-5. In **Project Settings > General > Your apps**, register a Web App and copy the config values into `firebase-applet-config.json` or `.env`.
+5. In **Project Settings > General > Your apps**, register a Web App, copy `.env.example` to `.env`, and fill in your `VITE_FIREBASE_*` and clinic contact variables. For automated deployments on push to `main`, add the same `VITE_*` variables plus `FIREBASE_SERVICE_ACCOUNT` in **GitHub Repository Settings > Secrets and variables > Actions**.
 
 ### Step 3: Run the Firebase Local Emulator Suite
 ```bash
@@ -171,7 +173,7 @@ Before presenting or launching for Apple Multi Speciality Dental Clinic, verify 
 - [ ] **Doctor Credentials & Registration:** Verify official names, degrees (BDS, MDS), and Andhra Pradesh Dental Council registration numbers.
 - [ ] **Consultation Fee Policy:** Confirm whether the ₹300 guidance fee matches actual chairside rates or if special diagnostic fees apply.
 - [ ] **Operating Timings:** Confirm whether morning (10 AM – 1:30 PM) and evening (5 PM – 9 PM) timings match the clinic's exact schedule.
-- [ ] **Official Telephone Numbers:** Replace placeholder numbers (`+91 891 275 4321`) with the clinic's registered landline and mobile SIM.
+- [ ] **Official Telephone Numbers:** Configure `VITE_CLINIC_PHONE` and `VITE_CLINIC_WHATSAPP` with the clinic's registered reception and WhatsApp Business numbers.
 - [ ] **WhatsApp Number:** Provide the dedicated reception smartphone number configured with WhatsApp Business.
 - [ ] **Physical Address Landmark:** Confirm whether "Shop No. 4 & 5, Near Shivaji Park Junction, MVP Double Road" is accurate.
 - [ ] **Treatment Catalog:** Review whether soft-tissue laser dentistry and clear aligner services are provided on-site or via visiting consultants.

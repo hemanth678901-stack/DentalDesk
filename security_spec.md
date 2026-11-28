@@ -27,7 +27,7 @@
 4. **Staff Privilege Escalation Guard**:
    - `/staff/{uid}` documents can only be created or modified by users who already have `role == 'admin'` in `/staff/$(request.auth.uid)`.
    - Non-admin staff cannot modify their own `role` field or elevate other accounts.
-   - Bootstrapped admin is verified against pre-seeded or environmental trusted administrator credentials (`hemanth678901@gmail.com`).
+   - Administrators are verified against active `/staff/{uid}` records with `role == 'admin'` and `isActive == true`.
 
 ---
 

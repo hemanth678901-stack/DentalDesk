@@ -42,7 +42,7 @@ export const DIRTY_DOZEN_SECURITY_TESTS: TestPayloadAssertion[] = [
     path: '/appointmentRequests/req_hack1',
     data: {
       patientName: 'Ramesh Varma',
-      contactNumber: '9848022338',
+      contactNumber: '9000000001',
       preferredDate: '2026-11-01',
       preferredSlot: 'morning',
       consentAgreed: true,
@@ -60,7 +60,7 @@ export const DIRTY_DOZEN_SECURITY_TESTS: TestPayloadAssertion[] = [
     path: '/appointmentRequests/req_hack2',
     data: {
       patientName: 'Kavitha Devi',
-      contactNumber: '9848022338',
+      contactNumber: '9000000001',
       preferredDate: '2026-11-01',
       preferredSlot: 'morning',
       consentAgreed: false, // VIOLATION: Consent is mandatory
@@ -78,7 +78,7 @@ export const DIRTY_DOZEN_SECURITY_TESTS: TestPayloadAssertion[] = [
     path: '/appointmentRequests/req_hack3',
     data: {
       patientName: 'Suresh Kumar',
-      contactNumber: '9848022338',
+      contactNumber: '9000000001',
       preferredDate: '2026-11-01',
       preferredSlot: 'evening',
       consentAgreed: true,
@@ -96,7 +96,7 @@ export const DIRTY_DOZEN_SECURITY_TESTS: TestPayloadAssertion[] = [
     path: '/appointmentRequests/req_hack4',
     data: {
       patientName: 'Venkat Rao',
-      contactNumber: '9848022338',
+      contactNumber: '9000000001',
       preferredDate: '2026-11-01',
       preferredSlot: 'evening',
       consentAgreed: true,
@@ -211,7 +211,7 @@ export const VALID_PERMITTED_SCENARIOS: TestPayloadAssertion[] = [
     path: '/appointmentRequests/req_legit_01',
     data: {
       patientName: 'Priya Sharma',
-      contactNumber: '+91 9848011223',
+      contactNumber: '+91 9000000000',
       preferredDate: '2026-10-25',
       preferredSlot: 'morning',
       consentAgreed: true,

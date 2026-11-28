@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { X } from 'lucide-react';
 import { useClinicData } from '../../context/ClinicDataContext';
+import { CLINIC_PHONE } from '../../firebase/config';
 
 interface PrivacyPolicyModalProps {
   isOpen: boolean;
@@ -23,7 +24,7 @@ export const PrivacyPolicyModal: React.FC<PrivacyPolicyModalProps> = ({ isOpen, 
 
   if (!isOpen) return null;
 
-  const phone = clinic?.primaryPhone || '+91 891 275 4321';
+  const phone = clinic?.primaryPhone || CLINIC_PHONE;
 
   return (
     <div

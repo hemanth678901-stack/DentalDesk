@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { StaffProfile, StaffRole } from '../types';
-import { auth, ensureAuthPersistence, firebaseConfig } from '../firebase/config';
+import { auth, db, ensureAuthPersistence, firebaseConfig } from '../firebase/config';
 import {
   onAuthStateChanged,
   signOut as firebaseSignOut,
@@ -10,6 +10,7 @@ import {
   browserPopupRedirectResolver,
   User,
 } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
 
 interface AuthContextType {
   currentUser: StaffProfile | null;
@@ -26,23 +27,50 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-function buildProfileFromFirebaseUser(user: User): StaffProfile {
-  const emailLower = (user.email || '').toLowerCase();
-  const role: StaffRole = emailLower === 'hemanth678901@gmail.com' ? 'admin' : 'receptionist';
+function buildProfileFromFirebaseUser(
+  user: User,
+  role: StaffRole = 'receptionist',
+  isActive = true
+): StaffProfile {
   return {
     uid: user.uid,
     displayName: user.displayName || user.email?.split('@')[0] || 'Staff Member',
-    email: user.email || 'staff@appledental.local',
+    email: user.email || '',
     role,
-    isActive: true,
+    isActive,
     createdAt: new Date().toISOString(),
   };
 }
 
+async function resolveStaffProfile(user: User): Promise<StaffProfile> {
+  try {
+    const snap = await getDoc(doc(db, 'staff', user.uid));
+    if (snap.exists()) {
+      const data = snap.data() as Partial<StaffProfile>;
+      const role: StaffRole =
+        data.role === 'admin' || data.role === 'doctor' || data.role === 'receptionist'
+          ? data.role
+          : 'receptionist';
+      return {
+        uid: user.uid,
+        displayName:
+          data.displayName || user.displayName || user.email?.split('@')[0] || 'Staff Member',
+        email: data.email || user.email || '',
+        role,
+        isActive: data.isActive !== false,
+        createdAt: data.createdAt || new Date().toISOString(),
+      };
+    }
+  } catch {
+    // Fallback to default receptionist profile when staff directory doc is not present
+  }
+  return buildProfileFromFirebaseUser(user);
+}
+
 function assertFirebaseAuthConfigured() {
-  if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
+  if (!auth || !firebaseConfig.apiKey || !firebaseConfig.projectId) {
     throw new Error(
-      'Firebase credentials are missing (apiKey or projectId is empty). Ensure firebase-applet-config.json or VITE_FIREBASE_* environment variables are configured for project dentel-267c1.'
+      'Firebase credentials are missing. Configure your VITE_FIREBASE_* environment variables in .env (see .env.example).'
     );
   }
 }
@@ -67,12 +95,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     ensureAuthPersistence()
       .then(() => {
         if (!mounted || !auth) return;
-        unsubscribe = onAuthStateChanged(auth, user => {
+        unsubscribe = onAuthStateChanged(auth, async user => {
           if (!mounted) return;
           setFirebaseUser(user);
           setIsAuthInitialized(true);
           if (user) {
-            setCurrentUser(buildProfileFromFirebaseUser(user));
+            const profile = await resolveStaffProfile(user);
+            if (mounted) {
+              setCurrentUser(profile);
+            }
           } else {
             setCurrentUser(null);
           }
@@ -100,7 +131,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       await ensureAuthPersistence();
       const result = await signInWithEmailAndPassword(auth, trimmedEmail, password);
-      const profile = buildProfileFromFirebaseUser(result.user);
+      const profile = await resolveStaffProfile(result.user);
       setFirebaseUser(result.user);
       setCurrentUser(profile);
       return true;
@@ -120,7 +151,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       if (code === 'auth/operation-not-allowed') {
         throw new Error(
-          'Email/Password sign-in is not enabled in Firebase Authentication (dentel-267c1). Enable it in Firebase Console → Authentication → Sign-in method, or use Continue with Google.'
+          'Email/Password sign-in is not enabled in Firebase Authentication. Enable it in Firebase Console → Authentication → Sign-in method, or use Continue with Google.'
         );
       }
       if (code === 'auth/too-many-requests') {
@@ -146,7 +177,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       // Explicitly pass browserPopupRedirectResolver so signInWithPopup never throws auth/argument-error
       const result = await signInWithPopup(auth, provider, browserPopupRedirectResolver);
 
-      const profile = buildProfileFromFirebaseUser(result.user);
+      const profile = await resolveStaffProfile(result.user);
       setFirebaseUser(result.user);
       setCurrentUser(profile);
       return true;
@@ -162,12 +193,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       if (code === 'auth/unauthorized-domain') {
         throw new Error(
-          `This domain (${window.location.hostname}) is not listed under Firebase Console (dentel-267c1) → Authentication → Settings → Authorized domains.`
+          `This domain (${window.location.hostname}) is not listed under Firebase Console → Authentication → Settings → Authorized domains.`
         );
       }
       if (code === 'auth/operation-not-allowed') {
         throw new Error(
-          'Google Sign-In provider is not enabled in Firebase Console (dentel-267c1) → Authentication → Sign-in method.'
+          'Google Sign-In provider is not enabled in Firebase Console → Authentication → Sign-in method.'
         );
       }
       throw new Error(err?.message || 'Google sign-in could not complete.');
